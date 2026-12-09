@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinkLab — what a link says, what it does</title>
+<meta name="description" content="Paste a link and see where it actually goes: decoded punycode, mixed scripts, lookalike letters, the real registrable domain. Runs entirely on your device.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+
+  <header class="masthead">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <div>
+        <h1>LinkLab</h1>
+        <p class="tag">What a link says, and what it does.</p>
+      </div>
+    </div>
+    <p class="privacy">Runs on this device. Nothing you paste is sent anywhere.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Mode">
+    <button id="tab-one" class="tab is-on" role="tab" aria-selected="true" aria-controls="pane-one" type="button">One link</button>
+    <button id="tab-batch" class="tab" role="tab" aria-selected="false" aria-controls="pane-batch" type="button">A list</button>
+    <button id="tab-about" class="tab" role="tab" aria-selected="false" aria-controls="pane-about" type="button">How it reads</button>
+  </nav>
+
+  <section id="pane-one" class="pane is-on" role="tabpanel" aria-labelledby="tab-one">
+    <form id="form" class="inspect" autocomplete="off">
+      <label class="sr" for="input">Link to inspect</label>
+      <input id="input" name="link" type="text" spellcheck="false" autocapitalize="off"
+             placeholder="https://…" aria-describedby="hint">
+      <button class="go" type="submit">Inspect</button>
+      <p id="hint" class="hint">Paste the whole thing, including any text before an @.</p>
+    </form>
+
+    <div class="samples" id="samples" aria-label="Sample links"></div>
+
+    <section id="result" class="result" hidden>
+      <div id="verdict" class="verdict">
+        <span id="level" class="level">HIGH</span>
+        <div>
+          <h2 id="headline"></h2>
+          <p id="body" class="body"></p>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="block">
+          <h3>Where it goes</h3>
+          <p id="destination" class="dest mono"></p>
+          <p id="folded" class="folded mono" hidden></p>
+          <p id="destnote" class="note"></p>
+        </div>
+        <div class="block">
+          <h3>The name, letter by letter</h3>
+          <p id="glyphs" class="glyphs mono" aria-label="Host with per-character script labels"></p>
+          <p id="scriptnote" class="note"></p>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>What is doing the work</h3>
+        <ul id="findings" class="findings"></ul>
+      </div>
+
+      <details class="block facts-wrap">
+        <summary>Raw parse</summary>
+        <table id="facts" class="facts"></table>
+      </details>
+    </section>
+  </section>
+
+  <section id="pane-batch" class="pane" role="tabpanel" aria-labelledby="tab-batch" hidden>
+    <label class="sr" for="batch">Links, one per line</label>
+    <textarea id="batch" spellcheck="false" placeholder="https://one.example&#10;https://two.example"></textarea>
+    <div class="row">
+      <button id="btn-batch" class="go" type="button">Check the list</button>
+      <span class="note">One per line. Same parser as the single view, no lookups.</span>
+    </div>
+    <table id="table" class="batch-table" hidden>
+      <thead><tr><th>Link</th><th>Goes to</th><th>Registrable</th><th>Reading</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section id="pane-about" class="pane" role="tabpanel" aria-labelledby="tab-about" hidden>
+    <div class="about">
+      <h2>What this checks</h2>
+      <p>A link is a string that is parsed by rules almost nobody reads. LinkLab applies those rules locally and shows the three places where the string and the reader disagree: what the host really is, what the letters really are, and which label a browser will treat as the domain.</p>
+      <ul class="about-list">
+        <li><b>Punycode</b> — an <code>xn--</code> label is decoded with an RFC 3492 decoder written for this tool, so you see the characters the browser is hiding.</li>
+        <li><b>Scripts</b> — every character in the host is classified (Latin, Cyrillic, Greek, …). A word that needs two alphabets is how homographs work.</li>
+        <li><b>Confusables</b> — Cyrillic а and Latin a are different characters with the same shape. Folding them gives a skeleton that can be compared with a brand.</li>
+        <li><b>Registrable domain</b> — subdomains belong to whoever owns the domain. The public suffix list is built in, with a documented fallback.</li>
+        <li><b>Authority tricks</b> — text before an <code>@</code> is a username, backslashes become slashes, and dots can be other characters that look like dots.</li>
+      </ul>
+      <h2>What it does not check</h2>
+      <p>It does not fetch the page, query a reputation feed, inspect certificates, or judge whether a site is honest. A clean result means the string is spelled plainly. That is all it means.</p>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>Synthetic examples only. No credentials, no live sites.</span>
+    <span id="build" class="mono"></span>
+  </footer>
+</main>
+<script src="linklab.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
