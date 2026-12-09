@@ -65,7 +65,7 @@ commonly impersonated names, applied to the registrable label after folding.
 ## Tests
 
 ```bash
-node --test test/linklab.test.cjs
+node --test linklab.test.cjs
 ```
 
 17 tests cover the decoder, suffix handling, userinfo parsing, punycode hosts,
